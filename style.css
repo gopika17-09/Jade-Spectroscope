@@ -440,6 +440,48 @@ kbd {
   cursor: pointer;
 }
 
+.story-text {
+  min-height: 76px;
+  font-size: 0.96rem;
+  line-height: 1.62;
+  color: #d6efe5;
+  margin-bottom: 14px;
+}
+
+.story-progress {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.story-progress .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(110, 231, 183, 0.25);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.story-progress .dot.active {
+  background: var(--celadon);
+  transform: scale(1.25);
+  box-shadow: 0 0 10px rgba(94, 234, 212, 0.65);
+}
+
+.story-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 10px;
+}
+
+.story-actions button {
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .spectrum-bar {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

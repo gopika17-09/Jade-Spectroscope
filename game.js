@@ -14,6 +14,21 @@
     { name: 'Level 3 · Imperial Midnight', lifeBase: 5.8, spawnBase: 1.85, driftBase: 0.24, scoreMult: 1.5 },
   ];
 
+  const STORY_SLIDES = [
+    {
+      title: 'The Forgotten Terrace',
+      text: 'High above the misty valleys, Imperial Light Researcher Mei-Lin discovers a sealed terrace garden where four ancient jade spectroscopes sleep beneath the moon.',
+    },
+    {
+      title: 'Keys of Living Light',
+      text: 'Each spectroscope was forged to split starlight into pure elemental bands—Celadon, Emerald, Amber, and Cobalt—the only keys capable of waking the elemental gates.',
+    },
+    {
+      title: 'Begin the Calibration',
+      text: 'Guide the central prism beam, tune each filter band to resonate with orbiting jade crystals, and unlock the imperial gates before the optic lenses fade.',
+    },
+  ];
+
   const STORAGE_KEY = 'jadespectroscope_best_v1';
   const MAX_LIVES = 3;
   const TAU = Math.PI * 2;
@@ -138,7 +153,14 @@
       this.menuView = document.getElementById('menuView');
       this.levelsView = document.getElementById('levelsView');
       this.instructionsView = document.getElementById('instructionsView');
+      this.storyView = document.getElementById('storyView');
       this.exitView = document.getElementById('exitView');
+      this.storyTitleEl = document.getElementById('storyTitle');
+      this.storyTextEl = document.getElementById('storyText');
+      this.storyProgressEl = document.getElementById('storyProgress');
+      this.storySkipBtn = document.getElementById('storySkipBtn');
+      this.storyContinueBtn = document.getElementById('storyContinueBtn');
+      this.storyIndex = 0;
       this.levelsBtn = document.getElementById('levelsBtn');
       this.instructionsBtn = document.getElementById('instructionsBtn');
       this.menuSoundBtn = document.getElementById('menuSoundBtn');
@@ -234,7 +256,30 @@
       if (this.startBtn) {
         this.startBtn.addEventListener('click', () => {
           this.sound.unlock();
+          if (this.state === 'menu') {
+            this.openStory();
+          } else {
+            this.startGame();
+          }
+        });
+      }
+
+      if (this.storySkipBtn) {
+        this.storySkipBtn.addEventListener('click', () => {
+          this.sound.unlock();
           this.startGame();
+        });
+      }
+
+      if (this.storyContinueBtn) {
+        this.storyContinueBtn.addEventListener('click', () => {
+          this.sound.unlock();
+          if (this.storyIndex < STORY_SLIDES.length - 1) {
+            this.storyIndex += 1;
+            this.renderStorySlide();
+          } else {
+            this.startGame();
+          }
         });
       }
 
@@ -453,10 +498,31 @@
       if (this.menuSoundBtn) this.menuSoundBtn.textContent = muted ? '🔇 Sound: Off' : '🔊 Sound: On';
     }
 
+    openStory() {
+      this.storyIndex = 0;
+      this.renderStorySlide();
+      this.showSubView('story');
+    }
+
+    renderStorySlide() {
+      const slide = STORY_SLIDES[this.storyIndex] || STORY_SLIDES[0];
+      if (this.storyTitleEl) this.storyTitleEl.textContent = slide.title;
+      if (this.storyTextEl) this.storyTextEl.textContent = slide.text;
+      if (this.storyProgressEl) {
+        const dots = Array.from(this.storyProgressEl.querySelectorAll('.dot'));
+        dots.forEach((dot, idx) => dot.classList.toggle('active', idx === this.storyIndex));
+      }
+      if (this.storyContinueBtn) {
+        this.storyContinueBtn.textContent =
+          this.storyIndex < STORY_SLIDES.length - 1 ? 'Continue →' : 'Begin Calibration';
+      }
+    }
+
     showSubView(view) {
       if (this.menuView) this.menuView.classList.toggle('hidden', view !== 'menu');
       if (this.levelsView) this.levelsView.classList.toggle('hidden', view !== 'levels');
       if (this.instructionsView) this.instructionsView.classList.toggle('hidden', view !== 'instructions');
+      if (this.storyView) this.storyView.classList.toggle('hidden', view !== 'story');
       if (this.exitView) this.exitView.classList.toggle('hidden', view !== 'exit');
     }
 
