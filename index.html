@@ -11,7 +11,10 @@
     <header class="hud" aria-label="Game status">
       <div class="brand">
         <span class="brand-dot" aria-hidden="true"></span>
-        <h1>Jadespectroscope</h1>
+        <div>
+          <h1>Jadespectroscope</h1>
+          <span id="hudLevelName" class="stat-label">Level 1 · Beginner</span>
+        </div>
       </div>
       <div class="stats">
         <div class="stat">
@@ -19,12 +22,16 @@
           <span id="scoreVal" class="stat-value">0</span>
         </div>
         <div class="stat">
-          <span class="stat-label">Best</span>
-          <span id="bestVal" class="stat-value">0</span>
+          <span class="stat-label">Timer</span>
+          <span id="timerVal" class="stat-value">00:00</span>
         </div>
         <div class="stat">
-          <span class="stat-label">Combo</span>
-          <span id="comboVal" class="stat-value">×1</span>
+          <span class="stat-label">Objectives</span>
+          <span id="objectivesVal" class="stat-value">6 left</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Danger</span>
+          <span id="dangerVal" class="stat-value">Safe</span>
         </div>
         <div class="stat">
           <span class="stat-label">Lenses</span>
@@ -34,6 +41,7 @@
       <div class="actions">
         <button id="muteBtn" class="icon-btn" type="button" title="Toggle Sound (M)" aria-label="Toggle sound">🔊</button>
         <button id="pauseBtn" class="icon-btn" type="button" title="Pause (P)" aria-label="Pause game">⏸</button>
+        <button id="restartBtn" class="icon-btn" type="button" title="Restart Level" aria-label="Restart level">↻</button>
       </div>
     </header>
 

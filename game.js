@@ -152,6 +152,11 @@
       this.canvas = document.getElementById('gameCanvas');
       this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
       this.scoreEl = document.getElementById('scoreVal');
+      this.timerEl = document.getElementById('timerVal');
+      this.objectivesEl = document.getElementById('objectivesVal');
+      this.dangerEl = document.getElementById('dangerVal');
+      this.hudLevelNameEl = document.getElementById('hudLevelName');
+      this.restartBtn = document.getElementById('restartBtn');
       this.bestEl = document.getElementById('bestVal');
       this.comboEl = document.getElementById('comboVal');
       this.livesEl = document.getElementById('livesVal');
@@ -328,6 +333,13 @@
 
       if (this.pauseBtn) {
         this.pauseBtn.addEventListener('click', () => this.togglePause());
+      }
+
+      if (this.restartBtn) {
+        this.restartBtn.addEventListener('click', () => {
+          this.sound.unlock();
+          this.startGame();
+        });
       }
 
       if (this.muteBtn) {
@@ -745,9 +757,39 @@
     }
 
     updateHUD() {
+      const level = LEVELS[this.selectedLevel] || LEVELS[0];
+      if (this.hudLevelNameEl) this.hudLevelNameEl.textContent = level.name;
       if (this.scoreEl) this.scoreEl.textContent = String(this.score);
       if (this.bestEl) this.bestEl.textContent = String(this.bestScore);
       if (this.comboEl) this.comboEl.textContent = `×${this.combo}`;
+      if (this.timerEl) {
+        const totalSec = Math.floor(this.elapsed);
+        const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+        const ss = String(totalSec % 60).padStart(2, '0');
+        this.timerEl.textContent = `${mm}:${ss}`;
+      }
+      if (this.objectivesEl) {
+        const rem = Math.max(0, level.goalHits - this.hits);
+        this.objectivesEl.textContent = rem === 0 ? 'Done' : `${rem} left`;
+      }
+      if (this.dangerEl) {
+        if (this.counterweights.length === 0) {
+          this.dangerEl.textContent = 'Safe';
+          this.dangerEl.style.color = '#5eead4';
+        } else {
+          const minRatio = Math.min(...this.counterweights.map((cw) => cw.timer / cw.maxTimer));
+          if (minRatio < 0.35) {
+            this.dangerEl.textContent = 'CRITICAL';
+            this.dangerEl.style.color = '#fb7185';
+          } else if (minRatio < 0.65) {
+            this.dangerEl.textContent = 'Rising';
+            this.dangerEl.style.color = '#fbbf24';
+          } else {
+            this.dangerEl.textContent = 'Low';
+            this.dangerEl.style.color = '#34d399';
+          }
+        }
+      }
       if (this.livesEl) {
         this.livesEl.textContent = '◆'.repeat(Math.max(0, this.lives)) + '◇'.repeat(Math.max(0, MAX_LIVES - this.lives));
       }
@@ -836,6 +878,7 @@
       }
 
       this.elapsed += dt;
+      this.updateHUD();
 
       // Keyboard aiming
       const turnSpeed = 3.1;
