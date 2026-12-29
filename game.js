@@ -620,6 +620,10 @@
     }
 
     startGame() {
+      const now = performance.now();
+      if (this._lastStartAt && now - this._lastStartAt < 250) return;
+      this._lastStartAt = now;
+
       this.state = 'playing';
       this.lastPlayedLevel = this.selectedLevel;
       this.score = 0;
