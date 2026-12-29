@@ -1163,29 +1163,52 @@
       ctx.lineTo(n2x, n2y);
       ctx.stroke();
 
-      // Colored spectral dispersion fanning out from Node 2
-      const angles = [-0.42, -0.15, 0.14, 0.42];
-      const fanLen = Math.min(this.width * 0.22, 160);
-      BANDS.forEach((band, idx) => {
-        const a = angles[idx];
-        const ex = n2x + Math.cos(a) * fanLen;
-        const ey = n2y + Math.sin(a) * fanLen;
+      // Animated 6-color spectral dispersion (red, orange, yellow, green, blue, violet)
+      const spectrum = [
+        { color: '#ef4444', glow: 'rgba(239, 68, 68, 0.5)' },   // Red
+        { color: '#f97316', glow: 'rgba(249, 115, 22, 0.5)' },  // Orange
+        { color: '#facc15', glow: 'rgba(250, 204, 21, 0.5)' },  // Yellow
+        { color: '#22c55e', glow: 'rgba(34, 197, 94, 0.5)' },   // Green
+        { color: '#3b82f6', glow: 'rgba(59, 130, 246, 0.5)' },  // Blue
+        { color: '#8b5cf6', glow: 'rgba(139, 92, 246, 0.5)' },  // Violet
+      ];
+      const fanLen = Math.min(this.width * 0.24, 175);
+      const wave = (Math.sin(this.wavePhase * 0.8) + 1) * 0.5;
+      const spread = 0.52 + wave * 0.08;
 
-        ctx.strokeStyle = band.glow;
-        ctx.globalAlpha = 0.28;
-        ctx.lineWidth = 9;
+      spectrum.forEach((ray, idx) => {
+        const t = idx / (spectrum.length - 1);
+        const a = -spread + t * spread * 2;
+        const pulse = 0.82 + 0.18 * Math.sin(this.wavePhase * 1.8 - idx * 0.55);
+        const len = fanLen * (0.9 + 0.1 * Math.sin(this.wavePhase * 1.4 + idx * 0.6));
+        const ex = n2x + Math.cos(a) * len;
+        const ey = n2y + Math.sin(a) * len;
+
+        ctx.strokeStyle = ray.glow;
+        ctx.globalAlpha = 0.28 * pulse;
+        ctx.lineWidth = 10;
         ctx.beginPath();
         ctx.moveTo(n2x, n2y);
         ctx.lineTo(ex, ey);
         ctx.stroke();
 
-        ctx.strokeStyle = band.color;
-        ctx.globalAlpha = 0.88;
-        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = ray.color;
+        ctx.globalAlpha = 0.92 * pulse;
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
         ctx.moveTo(n2x, n2y);
         ctx.lineTo(ex, ey);
         ctx.stroke();
+
+        // Travelling light pulse along each spectral ray
+        const pt = ((this.wavePhase * 0.28 + idx * 0.14) % 1);
+        const px = n2x + Math.cos(a) * len * pt;
+        const py = n2y + Math.sin(a) * len * pt;
+        ctx.fillStyle = '#ffffff';
+        ctx.globalAlpha = 0.85 * (1 - pt * 0.5);
+        ctx.beginPath();
+        ctx.arc(px, py, 2.2, 0, TAU);
+        ctx.fill();
       });
 
       // Draw the two connected jade prism nodes
