@@ -219,6 +219,7 @@
 
       this.crystals = [];
       this.selectedCrystalIndex = -1;
+      this.unlockedGates = [false, false, false, false];
       this.particles = [];
       this.rings = [];
       this.fireflies = [];
@@ -528,6 +529,7 @@
       this.spawnTimer = 0.5;
       this.crystals = [];
       this.selectedCrystalIndex = -1;
+      this.unlockedGates = [false, false, false, false];
       this.particles = [];
       this.rings = [];
       this.shakeTime = 0;
@@ -774,6 +776,7 @@
             this.sound.playResonance(c.bandIndex, this.combo);
 
             this.hits += 1;
+            this.unlockedGates[c.bandIndex] = true;
             const activeLevel = LEVELS[this.selectedLevel] || LEVELS[0];
             this.score += Math.round(100 * this.combo * activeLevel.scoreMult);
             this.combo = Math.min(12, this.combo + 1);
@@ -864,6 +867,7 @@
       this.drawBambooGroves(ctx);
       this.drawLanterns(ctx);
       this.drawFireflies(ctx);
+      this.drawElementalGates(ctx);
       this.drawConnectedSpectroscopes(ctx);
 
       this.drawReticle(ctx);
@@ -1123,6 +1127,79 @@
         ctx.fill();
         ctx.restore();
       }
+    }
+
+    drawElementalGates(ctx) {
+      const patterns = [
+        [0.18, 0.31, 0.56, 0.78],
+        [0.12, 0.42, 0.49, 0.69, 0.86],
+        [0.09, 0.24, 0.61, 0.82],
+        [0.21, 0.36, 0.53, 0.74, 0.91],
+      ];
+      const gateY = this.height * 0.32;
+      const spacing = Math.min(this.width * 0.17, 118);
+      const startX = this.cx - spacing * 1.5;
+
+      BANDS.forEach((band, idx) => {
+        const gx = startX + idx * spacing;
+        const unlocked = this.unlockedGates[idx];
+        const isActive = idx === this.activeBand;
+
+        ctx.save();
+        ctx.translate(gx, gateY);
+
+        // Open gate light pillar
+        if (unlocked) {
+          const pillar = ctx.createLinearGradient(0, -56, 0, 20);
+          pillar.addColorStop(0, 'rgba(255, 255, 255, 0)');
+          pillar.addColorStop(0.6, band.glow);
+          pillar.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = pillar;
+          ctx.fillRect(-16, -56, 32, 76);
+        }
+
+        // Archway stone gate frame
+        ctx.strokeStyle = unlocked ? band.color : (isActive ? '#fef08a' : 'rgba(138, 181, 165, 0.32)');
+        ctx.lineWidth = unlocked ? 2.5 : 1.6;
+        ctx.fillStyle = unlocked ? 'rgba(12, 38, 30, 0.85)' : 'rgba(7, 19, 16, 0.72)';
+        ctx.beginPath();
+        ctx.moveTo(-18, 18);
+        ctx.lineTo(-18, -10);
+        ctx.arc(0, -10, 18, Math.PI, 0, false);
+        ctx.lineTo(18, 18);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Mini absorption pattern strip inside the gate
+        const sw = 24;
+        const sh = 6;
+        const sx = -sw / 2;
+        const sy = 2;
+        const grad = ctx.createLinearGradient(sx, 0, sx + sw, 0);
+        grad.addColorStop(0, '#ef4444');
+        grad.addColorStop(0.35, '#facc15');
+        grad.addColorStop(0.65, '#22c55e');
+        grad.addColorStop(1, '#8b5cf6');
+        ctx.fillStyle = grad;
+        ctx.globalAlpha = unlocked || isActive ? 0.95 : 0.45;
+        ctx.fillRect(sx, sy, sw, sh);
+
+        ctx.fillStyle = '#040b09';
+        for (const p of patterns[idx]) {
+          ctx.fillRect(sx + p * sw - 0.8, sy, 1.6, sh);
+        }
+
+        // Status glyph
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = unlocked ? '#fef08a' : 'rgba(230, 247, 241, 0.7)';
+        ctx.font = '700 9px "Segoe UI", system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(unlocked ? 'OPEN' : String(idx + 1), 0, -12);
+
+        ctx.restore();
+      });
     }
 
     drawConnectedSpectroscopes(ctx) {
