@@ -193,6 +193,7 @@
       this.finalBestEl = document.getElementById('finalBest');
       this.finalHitsEl = document.getElementById('finalHits');
       this.startBtn = document.getElementById('startBtn');
+      this.replayLevelBtn = document.getElementById('replayLevelBtn');
       this.pauseBtn = document.getElementById('pauseBtn');
       this.muteBtn = document.getElementById('muteBtn');
       this.bandButtons = Array.from(document.querySelectorAll('.band-btn'));
@@ -371,6 +372,15 @@
       if (this.restartBtn) {
         this.restartBtn.addEventListener('click', () => {
           this.sound.unlock();
+          this.startGame();
+        });
+      }
+
+      if (this.replayLevelBtn) {
+        this.replayLevelBtn.addEventListener('click', () => {
+          this.sound.unlock();
+          this.selectedLevel = this.lastPlayedLevel ?? this.selectedLevel;
+          this.syncLevelUI();
           this.startGame();
         });
       }
@@ -599,6 +609,7 @@
 
     startGame() {
       this.state = 'playing';
+      this.lastPlayedLevel = this.selectedLevel;
       this.score = 0;
       this.combo = 1;
       this.hits = 0;
@@ -787,6 +798,7 @@
       if (desc && this.overlayDescEl) this.overlayDescEl.textContent = desc;
       if (btnLabel && this.startBtn) this.startBtn.textContent = btnLabel;
       if (this.finalStatsEl) this.finalStatsEl.classList.toggle('hidden', !showStats);
+      if (this.replayLevelBtn) this.replayLevelBtn.classList.toggle('hidden', !showStats);
     }
 
     updateHUD() {
