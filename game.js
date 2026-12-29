@@ -222,6 +222,7 @@
       this.draggingCrystal = false;
       this.unlockedGates = [false, false, false, false];
       this.bridgeCount = 0;
+      this.counterweights = [];
       this.particles = [];
       this.rings = [];
       this.bridges = [];
@@ -548,6 +549,7 @@
       this.draggingCrystal = false;
       this.unlockedGates = [false, false, false, false];
       this.bridgeCount = 0;
+      this.counterweights = [];
       this.particles = [];
       this.rings = [];
       this.shakeTime = 0;
@@ -603,6 +605,11 @@
         }
         this.selectedCrystalIndex = 0;
         this.targetAngle = this.crystals[0].angle;
+        // Initialize cracking stone counterweights for Level 2
+        this.counterweights = [
+          { side: 'left', timer: 24, maxTimer: 24 },
+          { side: 'right', timer: 28, maxTimer: 28 },
+        ];
       }
     }
 
@@ -915,6 +922,24 @@
       // Check for opposite-polarity (+ / -) jade block connections
       this.checkPolarityConnections();
 
+      // Update cracking stone counterweights (Level 2)
+      for (const cw of this.counterweights) {
+        cw.timer -= dt;
+        if (cw.timer <= 0) {
+          cw.timer = 0;
+          const x = cw.side === 'left' ? this.width * 0.14 : this.width * 0.86;
+          const y = this.height * 0.62;
+          this.emitBurst(x, y, '#fb7185', 28);
+          this.sound.playMiss();
+          this.shakeTime = 0.45;
+          this.shakeMag = 11;
+          this.lives = 0;
+          this.updateHUD();
+          this.gameOver();
+          return;
+        }
+      }
+
       this.updateEffects(dt);
     }
 
@@ -938,6 +963,10 @@
               this.emitBurst(mx, my, '#fef08a', 14);
               this.bridges.push({ life: 1.6, maxLife: 1.6, color: BANDS[a.bandIndex].color });
               this.bridgeCount += 1;
+              // Valid bridge connection stabilizes cracking counterweights
+              for (const cw of this.counterweights) {
+                cw.timer = Math.min(cw.maxTimer, cw.timer + 8);
+              }
               this.sound.playResonance(a.bandIndex, this.combo);
               this.unlockedGates[a.bandIndex] = true;
               this.unlockedGates[b.bandIndex] = true;
@@ -1039,6 +1068,7 @@
       this.drawEffects(ctx);
       this.drawAbsorptionSpectrum(ctx);
       this.drawSpectrumWave(ctx);
+      this.drawCounterweights(ctx);
       this.drawTutorialHint(ctx);
 
       ctx.restore();
@@ -1794,6 +1824,65 @@
       ctx.fillText(`${band.name.toUpperCase()} ABSORPTION SIGNATURE (${band.nm} nm)`, this.width / 2, y - 4);
 
       ctx.restore();
+    }
+
+    drawCounterweights(ctx) {
+      if (this.selectedLevel === 0 || this.counterweights.length === 0) return;
+
+      for (const cw of this.counterweights) {
+        const x = cw.side === 'left' ? this.width * 0.14 : this.width * 0.86;
+        const y = this.height * 0.62;
+        const ratio = clamp(cw.timer / cw.maxTimer, 0, 1);
+        const danger = ratio < 0.35;
+        const jitter = danger ? (Math.random() - 0.5) * 2.5 : 0;
+
+        ctx.save();
+        ctx.translate(x + jitter, y + jitter);
+
+        // Suspension chain
+        ctx.strokeStyle = 'rgba(138, 181, 165, 0.35)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -110);
+        ctx.lineTo(0, -24);
+        ctx.stroke();
+
+        // Carved stone counterweight block
+        ctx.fillStyle = danger ? '#3b1d23' : '#1e2c28';
+        ctx.strokeStyle = danger ? '#fb7185' : '#6ee7b7';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-24, -24, 48, 48, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Visible jagged cracks proportional to damage
+        const crackAlpha = clamp(1 - ratio, 0.18, 1);
+        ctx.strokeStyle = danger ? `rgba(251, 113, 133, ${crackAlpha})` : `rgba(5, 14, 11, ${crackAlpha})`;
+        ctx.lineWidth = danger ? 2.2 : 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-14, -20);
+        ctx.lineTo(-4, -4);
+        ctx.lineTo(-10, 10);
+        if (ratio < 0.72) {
+          ctx.lineTo(4, 22);
+        }
+        if (ratio < 0.48) {
+          ctx.moveTo(14, -18);
+          ctx.lineTo(2, -2);
+          ctx.lineTo(12, 14);
+        }
+        ctx.stroke();
+
+        // Danger countdown readout
+        ctx.fillStyle = danger ? '#fecdd3' : '#e6f7f1';
+        ctx.font = '700 12px "Segoe UI", system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${Math.ceil(cw.timer)}s`, 0, 36);
+
+        ctx.restore();
+      }
     }
 
     drawTutorialHint(ctx) {
