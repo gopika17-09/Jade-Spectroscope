@@ -580,7 +580,27 @@
         this.selectedCrystalIndex = 0;
         this.targetAngle = this.crystals[0].angle;
       } else {
-        this.spawnCrystal();
+        // Level 2: challenging single-screen puzzle with multiple elemental bands & polarity blocks
+        const setup = [
+          { angle: Math.PI * 0.15, bandIndex: 0, polarity: 1 },
+          { angle: Math.PI * 0.55, bandIndex: 1, polarity: -1 },
+          { angle: Math.PI * 0.95, bandIndex: 2, polarity: 1 },
+          { angle: Math.PI * 1.45, bandIndex: 3, polarity: -1 },
+        ];
+        for (const s of setup) {
+          this.crystals.push({
+            angle: s.angle,
+            drift: s.polarity * 0.12,
+            bandIndex: s.bandIndex,
+            polarity: s.polarity,
+            life: 24,
+            maxLife: 24,
+            charge: 0,
+            radius: clamp(this.ringRadius * 0.11, 14, 22),
+          });
+        }
+        this.selectedCrystalIndex = 0;
+        this.targetAngle = this.crystals[0].angle;
       }
     }
 
@@ -856,9 +876,12 @@
             this.updateHUD();
             this.crystals.splice(i, 1);
 
-            const allLevel1Objectives =
-              this.selectedLevel !== 0 || (this.unlockedGates[0] && this.hits >= activeLevel.goalHits);
-            if (this.hits >= activeLevel.goalHits && allLevel1Objectives) {
+            const allGatesOpen = this.unlockedGates.every(Boolean);
+            const objectivesMet =
+              this.selectedLevel === 0
+                ? this.unlockedGates[0] && this.hits >= activeLevel.goalHits
+                : allGatesOpen && this.hits >= activeLevel.goalHits;
+            if (objectivesMet) {
               this.completeLevel();
               return;
             }
