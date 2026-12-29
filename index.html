@@ -70,16 +70,12 @@
             <h3>Level Selection</h3>
             <div class="level-grid">
               <button class="level-card active" data-level="0" type="button">
-                <strong>I · Courtyard Dawn</strong>
-                <span>Relaxed orbit · Gentle cadence</span>
+                <strong>Level 1 · Beginner Spectroscope</strong>
+                <span>Goal: 6 resonances · Calm orbit</span>
               </button>
-              <button class="level-card" data-level="1" type="button">
-                <strong>II · Jade Terrace</strong>
-                <span>Balanced drift · Higher combos</span>
-              </button>
-              <button class="level-card" data-level="2" type="button">
-                <strong>III · Imperial Midnight</strong>
-                <span>Swift crystals · Master optics</span>
+              <button class="level-card locked" data-level="1" type="button" aria-disabled="true">
+                <strong>Level 2 · Advanced Spectroscope</strong>
+                <span id="level2Status">🔒 Locked — Complete Level 1 to unlock</span>
               </button>
             </div>
             <button id="levelsBackBtn" class="secondary-btn back-btn" type="button">← Back to Menu</button>

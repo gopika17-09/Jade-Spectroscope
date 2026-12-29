@@ -416,6 +416,17 @@ kbd {
   box-shadow: 0 0 18px rgba(94, 234, 212, 0.18);
 }
 
+.level-card.locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
+.level-card.locked:hover {
+  transform: none;
+  border-color: var(--border);
+}
+
 .instruction-list {
   list-style: none;
   text-align: left;

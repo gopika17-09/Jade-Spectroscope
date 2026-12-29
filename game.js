@@ -9,10 +9,27 @@
   ];
 
   const LEVELS = [
-    { name: 'Level 1 · Courtyard Dawn', lifeBase: 8.8, spawnBase: 2.8, driftBase: 0.07, scoreMult: 1 },
-    { name: 'Level 2 · Jade Terrace', lifeBase: 7.4, spawnBase: 2.3, driftBase: 0.14, scoreMult: 1.25 },
-    { name: 'Level 3 · Imperial Midnight', lifeBase: 5.8, spawnBase: 1.85, driftBase: 0.24, scoreMult: 1.5 },
+    { name: 'Level 1 · Beginner Spectroscope', lifeBase: 8.6, spawnBase: 2.6, driftBase: 0.08, goalHits: 6, scoreMult: 1 },
+    { name: 'Level 2 · Advanced Spectroscope', lifeBase: 6.2, spawnBase: 1.9, driftBase: 0.22, goalHits: 12, scoreMult: 1.5 },
   ];
+
+  const UNLOCK_KEY = 'jadespectroscope_level2_unlocked_v1';
+
+  function safeReadLevel2Unlocked() {
+    try {
+      return window.localStorage.getItem(UNLOCK_KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  function safeWriteLevel2Unlocked() {
+    try {
+      window.localStorage.setItem(UNLOCK_KEY, '1');
+    } catch {
+      // Ignore storage errors.
+    }
+  }
 
   const STORY_SLIDES = [
     {
@@ -169,8 +186,10 @@
       this.instructionsBackBtn = document.getElementById('instructionsBackBtn');
       this.returnMenuBtn = document.getElementById('returnMenuBtn');
       this.selectedLevelLabel = document.getElementById('selectedLevelLabel');
+      this.level2StatusEl = document.getElementById('level2Status');
       this.levelCards = Array.from(document.querySelectorAll('.level-card'));
       this.selectedLevel = 0;
+      this.level2Unlocked = safeReadLevel2Unlocked();
 
       if (!this.canvas || !this.ctx) {
         return;
@@ -214,9 +233,27 @@
       this.bindEvents();
       this.resize();
       this.initGarden();
+      this.syncLevelUI();
       this.updateHUD();
       this.syncBandButtons();
       this.startLoop();
+    }
+
+    syncLevelUI() {
+      this.levelCards.forEach((card, i) => {
+        const isLocked = i === 1 && !this.level2Unlocked;
+        card.classList.toggle('locked', isLocked);
+        card.classList.toggle('active', i === this.selectedLevel);
+        card.setAttribute('aria-disabled', String(isLocked));
+      });
+      if (this.level2StatusEl) {
+        this.level2StatusEl.textContent = this.level2Unlocked
+          ? 'Unlocked · Goal: 12 resonances · Swift drift'
+          : '🔒 Locked — Complete Level 1 to unlock';
+      }
+      if (this.selectedLevelLabel) {
+        this.selectedLevelLabel.textContent = LEVELS[this.selectedLevel].name;
+      }
     }
 
     initGarden() {
@@ -322,13 +359,10 @@
       this.levelCards.forEach((card) => {
         card.addEventListener('click', () => {
           const idx = Number.parseInt(card.dataset.level || '0', 10);
-          if (Number.isInteger(idx) && idx >= 0 && idx < LEVELS.length) {
-            this.selectedLevel = idx;
-            this.levelCards.forEach((c, i) => c.classList.toggle('active', i === idx));
-            if (this.selectedLevelLabel) {
-              this.selectedLevelLabel.textContent = LEVELS[idx].name;
-            }
-          }
+          if (!Number.isInteger(idx) || idx < 0 || idx >= LEVELS.length) return;
+          if (idx === 1 && !this.level2Unlocked) return;
+          this.selectedLevel = idx;
+          this.syncLevelUI();
         });
       });
 
@@ -473,6 +507,37 @@
       }
     }
 
+    completeLevel() {
+      this.state = 'gameover';
+      if (this.selectedLevel === 0) {
+        this.level2Unlocked = true;
+        safeWriteLevel2Unlocked();
+        this.selectedLevel = 1;
+        this.syncLevelUI();
+        if (this.finalScoreEl) this.finalScoreEl.textContent = String(this.score);
+        if (this.finalBestEl) this.finalBestEl.textContent = String(this.bestScore);
+        if (this.finalHitsEl) this.finalHitsEl.textContent = String(this.hits);
+        this.setOverlay(
+          true,
+          'Level 1 Complete!',
+          'The Beginner Spectroscope awakened! Level 2 · Advanced Spectroscope is now unlocked.',
+          '▶ Play Level 2',
+          true
+        );
+      } else {
+        if (this.finalScoreEl) this.finalScoreEl.textContent = String(this.score);
+        if (this.finalBestEl) this.finalBestEl.textContent = String(this.bestScore);
+        if (this.finalHitsEl) this.finalHitsEl.textContent = String(this.hits);
+        this.setOverlay(
+          true,
+          'All Gates Unlocked!',
+          'You mastered the Advanced Spectroscope and opened every elemental gate.',
+          'Play Again',
+          true
+        );
+      }
+    }
+
     gameOver() {
       this.state = 'gameover';
       if (this.score > this.bestScore) {
@@ -556,9 +621,10 @@
         angle = Math.random() * TAU;
       }
 
+      const level = LEVELS[this.selectedLevel] || LEVELS[0];
       const speedScale = Math.min(this.elapsed / 90, 1);
-      const maxLife = Math.max(4.6, 8.2 - speedScale * 2.8);
-      const drift = (Math.random() < 0.5 ? -1 : 1) * (0.08 + speedScale * 0.22);
+      const maxLife = Math.max(3.8, level.lifeBase - speedScale * 2.2);
+      const drift = (Math.random() < 0.5 ? -1 : 1) * (level.driftBase + speedScale * 0.16);
 
       this.crystals.push({
         angle,
@@ -664,7 +730,8 @@
             this.sound.playResonance(c.bandIndex, this.combo);
 
             this.hits += 1;
-            this.score += 100 * this.combo;
+            const activeLevel = LEVELS[this.selectedLevel] || LEVELS[0];
+            this.score += Math.round(100 * this.combo * activeLevel.scoreMult);
             this.combo = Math.min(12, this.combo + 1);
             if (this.score > this.bestScore) {
               this.bestScore = this.score;
@@ -672,6 +739,11 @@
             }
             this.updateHUD();
             this.crystals.splice(i, 1);
+
+            if (this.hits >= activeLevel.goalHits) {
+              this.completeLevel();
+              return;
+            }
             continue;
           }
         } else {
