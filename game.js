@@ -871,6 +871,7 @@
       this.drawCrystals(ctx);
       this.drawPrism(ctx);
       this.drawEffects(ctx);
+      this.drawAbsorptionSpectrum(ctx);
       this.drawSpectrumWave(ctx);
 
       ctx.restore();
@@ -1446,6 +1447,57 @@
         ctx.fill();
         ctx.restore();
       }
+    }
+
+    drawAbsorptionSpectrum(ctx) {
+      const band = BANDS[this.activeBand] || BANDS[0];
+      // Unique dark missing-color line positions (0..1 across the visible spectrum)
+      const patterns = [
+        [0.18, 0.31, 0.56, 0.78],       // Celadon (Jade Mist)
+        [0.12, 0.42, 0.49, 0.69, 0.86], // Emerald (Bamboo)
+        [0.09, 0.24, 0.61, 0.82],       // Amber (Lantern Gold)
+        [0.21, 0.36, 0.53, 0.74, 0.91], // Cobalt (Starlight)
+      ];
+      const lines = patterns[this.activeBand] || patterns[0];
+
+      const barW = Math.min(this.width * 0.58, 420);
+      const barH = 18;
+      const x = (this.width - barW) / 2;
+      const y = this.height - 54;
+
+      ctx.save();
+      // Continuous visible spectrum gradient (red -> orange -> yellow -> green -> blue -> violet)
+      const grad = ctx.createLinearGradient(x, 0, x + barW, 0);
+      grad.addColorStop(0.0, '#ef4444');
+      grad.addColorStop(0.2, '#f97316');
+      grad.addColorStop(0.4, '#facc15');
+      grad.addColorStop(0.6, '#22c55e');
+      grad.addColorStop(0.8, '#3b82f6');
+      grad.addColorStop(1.0, '#8b5cf6');
+
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, y, barW, barH);
+
+      // Unique dark absorption lines (missing colors)
+      ctx.fillStyle = '#040b09';
+      for (const pos of lines) {
+        const lx = x + pos * barW;
+        ctx.fillRect(lx - 2, y - 1, 4, barH + 2);
+      }
+
+      // Subtle frame border
+      ctx.strokeStyle = band.color;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x, y, barW, barH);
+
+      // Element signature label
+      ctx.fillStyle = 'rgba(230, 247, 241, 0.82)';
+      ctx.font = '600 10px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(`${band.name.toUpperCase()} ABSORPTION SIGNATURE (${band.nm} nm)`, this.width / 2, y - 4);
+
+      ctx.restore();
     }
 
     drawSpectrumWave(ctx) {
