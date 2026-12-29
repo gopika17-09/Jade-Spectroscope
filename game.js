@@ -553,7 +553,35 @@
       this.syncBandButtons();
       this.updateHUD();
       this.setOverlay(false);
-      this.spawnCrystal();
+      if (this.selectedLevel === 0) {
+        // Single-screen beginner puzzle: 2 opposite-polarity jade blocks (+ and -) matching Band 0
+        this.crystals.push(
+          {
+            angle: Math.PI * 0.85,
+            drift: 0,
+            bandIndex: 0,
+            polarity: 1,
+            life: 30,
+            maxLife: 30,
+            charge: 0,
+            radius: clamp(this.ringRadius * 0.12, 16, 24),
+          },
+          {
+            angle: Math.PI * 0.15,
+            drift: 0,
+            bandIndex: 0,
+            polarity: -1,
+            life: 30,
+            maxLife: 30,
+            charge: 0,
+            radius: clamp(this.ringRadius * 0.12, 16, 24),
+          }
+        );
+        this.selectedCrystalIndex = 0;
+        this.targetAngle = this.crystals[0].angle;
+      } else {
+        this.spawnCrystal();
+      }
     }
 
     togglePause() {
@@ -1235,11 +1263,14 @@
         [0.21, 0.36, 0.53, 0.74, 0.91],
       ];
       const gateY = this.height * 0.32;
+      const isBeginner = this.selectedLevel === 0;
+      const gatesToDraw = isBeginner ? [0] : [0, 1, 2, 3];
       const spacing = Math.min(this.width * 0.17, 118);
-      const startX = this.cx - spacing * 1.5;
+      const startX = isBeginner ? this.cx : this.cx - spacing * 1.5;
 
-      BANDS.forEach((band, idx) => {
-        const gx = startX + idx * spacing;
+      gatesToDraw.forEach((idx, drawPos) => {
+        const band = BANDS[idx];
+        const gx = isBeginner ? this.cx : startX + drawPos * spacing;
         const unlocked = this.unlockedGates[idx];
         const isActive = idx === this.activeBand;
 
