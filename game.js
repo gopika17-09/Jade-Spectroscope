@@ -158,6 +158,9 @@
       this.crystals = [];
       this.particles = [];
       this.rings = [];
+      this.fireflies = [];
+      this.bambooStalks = [];
+      this.lanterns = [];
       this.wavePhase = 0;
       this.shakeTime = 0;
       this.shakeMag = 0;
@@ -167,9 +170,41 @@
 
       this.bindEvents();
       this.resize();
+      this.initGarden();
       this.updateHUD();
       this.syncBandButtons();
       this.startLoop();
+    }
+
+    initGarden() {
+      this.fireflies = [];
+      for (let i = 0; i < 28; i++) {
+        this.fireflies.push({
+          x: Math.random(),
+          y: Math.random(),
+          vx: (Math.random() - 0.5) * 0.018,
+          vy: -0.004 - Math.random() * 0.012,
+          phase: Math.random() * TAU,
+          size: 1.4 + Math.random() * 2.2,
+          tint: i % 3 === 0 ? '#fbbf24' : '#5eead4',
+        });
+      }
+
+      this.bambooStalks = [
+        { side: 'left', offset: 0.035, height: 0.88, width: 8, phase: 0.2 },
+        { side: 'left', offset: 0.075, height: 0.72, width: 6, phase: 1.4 },
+        { side: 'left', offset: 0.115, height: 0.58, width: 5, phase: 2.6 },
+        { side: 'right', offset: 0.035, height: 0.9, width: 8, phase: 0.8 },
+        { side: 'right', offset: 0.078, height: 0.7, width: 6, phase: 2.1 },
+        { side: 'right', offset: 0.118, height: 0.54, width: 5, phase: 3.3 },
+      ];
+
+      this.lanterns = [
+        { xRatio: 0.16, yRatio: 0.2, size: 15, phase: 0.3 },
+        { xRatio: 0.84, yRatio: 0.2, size: 15, phase: 1.8 },
+        { xRatio: 0.25, yRatio: 0.12, size: 11, phase: 2.7 },
+        { xRatio: 0.75, yRatio: 0.12, size: 11, phase: 0.9 },
+      ];
     }
 
     bindEvents() {
@@ -544,6 +579,18 @@
         r.r = 12 + (r.maxR - 12) * progress;
         if (r.life <= 0) this.rings.splice(i, 1);
       }
+
+      for (const f of this.fireflies) {
+        f.x += f.vx * dt;
+        f.y += f.vy * dt;
+        f.phase += dt * 2.4;
+        if (f.y < -0.05) {
+          f.y = 1.04;
+          f.x = Math.random();
+        }
+        if (f.x < -0.05) f.x = 1.05;
+        if (f.x > 1.05) f.x = -0.05;
+      }
     }
 
     render() {
@@ -557,6 +604,12 @@
         ctx.translate(sx, sy);
       }
 
+      this.drawGardenBackdrop(ctx);
+      this.drawStoneTerrace(ctx);
+      this.drawBambooGroves(ctx);
+      this.drawLanterns(ctx);
+      this.drawFireflies(ctx);
+
       this.drawReticle(ctx);
       this.drawBeam(ctx);
       this.drawCrystals(ctx);
@@ -565,6 +618,254 @@
       this.drawSpectrumWave(ctx);
 
       ctx.restore();
+    }
+
+    drawGardenBackdrop(ctx) {
+      const w = this.width;
+      const h = this.height;
+
+      // Twilight sky gradient
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, '#071a18');
+      sky.addColorStop(0.38, '#0f3028');
+      sky.addColorStop(0.7, '#0b221c');
+      sky.addColorStop(1, '#05110e');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      // Luminous jade moon behind upper terrace
+      const moonX = w * 0.5;
+      const moonY = h * 0.16;
+      const moonR = Math.min(w, h) * 0.085;
+      const halo = ctx.createRadialGradient(moonX, moonY, moonR * 0.2, moonX, moonY, moonR * 3.4);
+      halo.addColorStop(0, 'rgba(220, 252, 238, 0.32)');
+      halo.addColorStop(0.4, 'rgba(94, 234, 212, 0.12)');
+      halo.addColorStop(1, 'rgba(94, 234, 212, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, moonR * 3.4, 0, TAU);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(230, 255, 245, 0.88)';
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, moonR, 0, TAU);
+      ctx.fill();
+
+      // Distant misty mountain silhouettes
+      ctx.fillStyle = 'rgba(9, 28, 24, 0.72)';
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.44);
+      ctx.quadraticCurveTo(w * 0.16, h * 0.24, w * 0.34, h * 0.38);
+      ctx.quadraticCurveTo(w * 0.52, h * 0.2, w * 0.68, h * 0.36);
+      ctx.quadraticCurveTo(w * 0.84, h * 0.22, w, h * 0.42);
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Distant imperial pavilion silhouette on upper center terrace
+      const roofY = h * 0.26;
+      const pavW = Math.min(w * 0.28, 210);
+      ctx.fillStyle = 'rgba(6, 19, 16, 0.9)';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.5 - pavW * 0.62, roofY + 14);
+      ctx.quadraticCurveTo(w * 0.5 - pavW * 0.28, roofY - 12, w * 0.5, roofY - 24);
+      ctx.quadraticCurveTo(w * 0.5 + pavW * 0.28, roofY - 12, w * 0.5 + pavW * 0.62, roofY + 14);
+      ctx.closePath();
+      ctx.fill();
+
+      // Soft warm glow under pavilion eaves
+      const pavGlow = ctx.createRadialGradient(w * 0.5, roofY + 26, 4, w * 0.5, roofY + 26, pavW * 0.45);
+      pavGlow.addColorStop(0, 'rgba(251, 191, 36, 0.22)');
+      pavGlow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      ctx.fillStyle = pavGlow;
+      ctx.beginPath();
+      ctx.arc(w * 0.5, roofY + 26, pavW * 0.45, 0, TAU);
+      ctx.fill();
+    }
+
+    drawStoneTerrace(ctx) {
+      const w = this.width;
+      const h = this.height;
+      const horizonY = h * 0.36;
+
+      // Upper terrace balustrade curve
+      ctx.save();
+      ctx.strokeStyle = 'rgba(138, 181, 165, 0.22)';
+      ctx.fillStyle = 'rgba(12, 31, 26, 0.72)';
+      ctx.lineWidth = 2;
+
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY + 26);
+      ctx.quadraticCurveTo(w * 0.5, horizonY - 14, w, horizonY + 26);
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Carved jade inlay posts along the balustrade
+      const posts = 9;
+      for (let i = 0; i <= posts; i++) {
+        const t = i / posts;
+        const px = t * w;
+        const py = (1 - t) * (1 - t) * (horizonY + 26)
+          + 2 * (1 - t) * t * (horizonY - 14)
+          + t * t * (horizonY + 26);
+
+        ctx.fillStyle = 'rgba(22, 48, 40, 0.9)';
+        ctx.fillRect(px - 6, py - 10, 12, 22);
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.45)';
+        ctx.beginPath();
+        ctx.arc(px, py - 11, 3.2, 0, TAU);
+        ctx.fill();
+      }
+
+      // Radiating carved stone paths from the central courtyard
+      ctx.strokeStyle = 'rgba(167, 243, 208, 0.08)';
+      ctx.lineWidth = 10;
+      for (let i = 0; i < 8; i++) {
+        const a = (TAU * i) / 8 + Math.PI / 8;
+        ctx.beginPath();
+        ctx.moveTo(this.cx + Math.cos(a) * 38, this.cy + Math.sin(a) * 38);
+        ctx.lineTo(this.cx + Math.cos(a) * Math.max(w, h), this.cy + Math.sin(a) * Math.max(w, h));
+        ctx.stroke();
+      }
+
+      // Subtle concentric flagstone ring
+      ctx.strokeStyle = 'rgba(167, 243, 208, 0.1)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(this.cx, this.cy, this.ringRadius * 1.18, 0, TAU);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    drawBambooGroves(ctx) {
+      const w = this.width;
+      const h = this.height;
+      const t = this.wavePhase * 0.45;
+
+      for (const stalk of this.bambooStalks) {
+        const baseX = stalk.side === 'left' ? w * stalk.offset : w * (1 - stalk.offset);
+        const sway = Math.sin(t + stalk.phase) * 10;
+        const topY = h * (1 - stalk.height);
+        const segments = 6;
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(16, 86, 62, 0.85)';
+        ctx.lineWidth = stalk.width;
+        ctx.lineCap = 'round';
+
+        for (let i = 0; i < segments; i++) {
+          const f0 = i / segments;
+          const f1 = (i + 1) / segments;
+          const x0 = baseX + sway * f0 * f0;
+          const y0 = h - (h - topY) * f0;
+          const x1 = baseX + sway * f1 * f1;
+          const y1 = h - (h - topY) * f1;
+
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.stroke();
+
+          // Bamboo node ring
+          ctx.fillStyle = 'rgba(94, 234, 212, 0.35)';
+          ctx.beginPath();
+          ctx.ellipse(x1, y1, stalk.width * 0.65, 2, 0, 0, TAU);
+          ctx.fill();
+
+          // Delicate leaves on upper segments
+          if (i >= 2) {
+            const dir = stalk.side === 'left' ? 1 : -1;
+            const leafAngle = (i % 2 === 0 ? -0.35 : 0.25) + Math.sin(t + i + stalk.phase) * 0.08;
+            ctx.save();
+            ctx.translate(x1, y1);
+            ctx.rotate(dir * leafAngle);
+            ctx.fillStyle = 'rgba(52, 211, 153, 0.36)';
+            ctx.beginPath();
+            ctx.ellipse(dir * 18, -4, 18, 3.6, dir * 0.2, 0, TAU);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    drawLanterns(ctx) {
+      const w = this.width;
+      const h = this.height;
+      const t = this.wavePhase * 0.5;
+
+      for (const l of this.lanterns) {
+        const anchorX = w * l.xRatio;
+        const anchorY = 0;
+        const sway = Math.sin(t + l.phase) * 5;
+        const lx = anchorX + sway;
+        const ly = h * l.yRatio;
+
+        ctx.save();
+        // Hanging silk cord
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(anchorX, anchorY);
+        ctx.lineTo(lx, ly - l.size);
+        ctx.stroke();
+
+        // Warm magical lantern halo
+        const glow = ctx.createRadialGradient(lx, ly, 2, lx, ly, l.size * 3.8);
+        glow.addColorStop(0, 'rgba(251, 191, 36, 0.42)');
+        glow.addColorStop(0.5, 'rgba(249, 115, 22, 0.14)');
+        glow.addColorStop(1, 'rgba(249, 115, 22, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(lx, ly, l.size * 3.8, 0, TAU);
+        ctx.fill();
+
+        // Lantern body
+        const body = ctx.createRadialGradient(lx, ly, 2, lx, ly, l.size * 1.1);
+        body.addColorStop(0, '#fef08a');
+        body.addColorStop(0.55, '#f97316');
+        body.addColorStop(1, '#991b1b');
+        ctx.fillStyle = body;
+        ctx.beginPath();
+        ctx.ellipse(lx, ly, l.size * 0.78, l.size, 0, 0, TAU);
+        ctx.fill();
+
+        // Gold caps & tassel
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(lx - l.size * 0.36, ly - l.size - 2, l.size * 0.72, 3.5);
+        ctx.fillRect(lx - l.size * 0.36, ly + l.size - 1.5, l.size * 0.72, 3.5);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(lx, ly + l.size + 2);
+        ctx.lineTo(lx + sway * 0.35, ly + l.size + 14);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+    }
+
+    drawFireflies(ctx) {
+      for (const f of this.fireflies) {
+        const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(f.phase));
+        const x = f.x * this.width;
+        const y = f.y * this.height;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = f.tint;
+        ctx.shadowColor = f.tint;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(x, y, f.size, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
     }
 
     drawReticle(ctx) {
