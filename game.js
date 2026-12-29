@@ -1003,6 +1003,7 @@
       this.drawEffects(ctx);
       this.drawAbsorptionSpectrum(ctx);
       this.drawSpectrumWave(ctx);
+      this.drawTutorialHint(ctx);
 
       ctx.restore();
     }
@@ -1756,6 +1757,48 @@
       ctx.textBaseline = 'bottom';
       ctx.fillText(`${band.name.toUpperCase()} ABSORPTION SIGNATURE (${band.nm} nm)`, this.width / 2, y - 4);
 
+      ctx.restore();
+    }
+
+    drawTutorialHint(ctx) {
+      if (this.state !== 'playing' || this.selectedLevel !== 0) return;
+
+      const gateOpen = this.unlockedGates[0];
+      let text = '';
+      if (this.hits === 0 && !gateOpen) {
+        if (this.selectedCrystalIndex < 0) {
+          text = 'Step 1: Select a jade block (Click or Tab)';
+        } else if (this.crystals.length >= 2) {
+          text = 'Drag or hold Q/E to move + and − blocks together • ←/→ aims beam • 1–4 matches band';
+        } else {
+          text = 'Align beam (←/→) and match band (1) to activate spectroscope & unlock gate';
+        }
+      } else if (gateOpen && this.hits < (LEVELS[0].goalHits || 6)) {
+        text = `Elemental Gate Open! Resonances: ${this.hits}/${LEVELS[0].goalHits} to unlock Level 2`;
+      } else {
+        return;
+      }
+
+      ctx.save();
+      ctx.font = '600 12px "Segoe UI", system-ui, sans-serif';
+      const padX = 16;
+      const w = Math.min(this.width - 28, ctx.measureText(text).width + padX * 2);
+      const h = 28;
+      const x = (this.width - w) / 2;
+      const y = 14;
+
+      ctx.fillStyle = 'rgba(7, 20, 16, 0.82)';
+      ctx.strokeStyle = 'rgba(94, 234, 212, 0.45)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#e6f7f1';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, this.width / 2, y + h / 2 + 0.5);
       ctx.restore();
     }
 
