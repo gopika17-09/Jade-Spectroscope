@@ -390,8 +390,24 @@
         const pointerAngle = Math.atan2(y - this.cy, x - this.cx);
 
         if (this.draggingCrystal && this.selectedCrystalIndex >= 0 && this.crystals[this.selectedCrystalIndex]) {
-          this.crystals[this.selectedCrystalIndex].angle = normalizeAngle(pointerAngle);
-          this.targetAngle = pointerAngle;
+          const sel = this.crystals[this.selectedCrystalIndex];
+          let target = pointerAngle;
+
+          // Gentle magnetic snap toward nearby opposite-polarity jade blocks
+          for (let i = 0; i < this.crystals.length; i++) {
+            if (i === this.selectedCrystalIndex) continue;
+            const other = this.crystals[i];
+            if (other.polarity !== sel.polarity && angularDiff(pointerAngle, other.angle) < 0.32) {
+              target = other.angle;
+              break;
+            }
+          }
+
+          // Smooth angular interpolation while dragging
+          let delta = normalizeAngle(target - sel.angle);
+          if (delta > Math.PI) delta -= TAU;
+          sel.angle = normalizeAngle(sel.angle + delta * 0.35);
+          this.targetAngle = sel.angle;
         } else {
           this.targetAngle = pointerAngle;
         }
