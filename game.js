@@ -848,7 +848,66 @@
         }
       }
 
+      // Check for opposite-polarity (+ / -) jade block connections
+      this.checkPolarityConnections();
+
       this.updateEffects(dt);
+    }
+
+    checkPolarityConnections() {
+      for (let i = 0; i < this.crystals.length; i++) {
+        for (let j = i + 1; j < this.crystals.length; j++) {
+          const a = this.crystals[i];
+          const b = this.crystals[j];
+          const diff = angularDiff(a.angle, b.angle);
+          if (diff < 0.24) {
+            const ax = this.cx + Math.cos(a.angle) * this.ringRadius;
+            const ay = this.cy + Math.sin(a.angle) * this.ringRadius;
+            const bx = this.cx + Math.cos(b.angle) * this.ringRadius;
+            const by = this.cy + Math.sin(b.angle) * this.ringRadius;
+            const mx = (ax + bx) / 2;
+            const my = (ay + by) / 2;
+
+            if (a.polarity !== b.polarity) {
+              // Correct opposite-polarity match!
+              this.emitBurst(mx, my, '#5eead4', 24);
+              this.emitBurst(mx, my, '#fef08a', 14);
+              this.sound.playResonance(a.bandIndex, this.combo);
+              this.unlockedGates[a.bandIndex] = true;
+              this.unlockedGates[b.bandIndex] = true;
+
+              this.hits += 1;
+              this.score += 150 * this.combo;
+              this.combo = Math.min(12, this.combo + 1);
+              if (this.score > this.bestScore) {
+                this.bestScore = this.score;
+                safeWriteBestScore(this.bestScore);
+              }
+              this.updateHUD();
+
+              // Remove both connected blocks
+              this.crystals.splice(j, 1);
+              this.crystals.splice(i, 1);
+              this.selectedCrystalIndex = -1;
+              this.draggingCrystal = false;
+              return;
+            } else {
+              // Incorrect same-polarity match: repel + visual & sound warning
+              this.emitBurst(mx, my, '#fb7185', 12);
+              this.sound.playMiss();
+              this.shakeTime = 0.16;
+              this.shakeMag = 5;
+              this.combo = 1;
+              this.updateHUD();
+
+              const push = 0.28;
+              a.angle = normalizeAngle(a.angle - push);
+              b.angle = normalizeAngle(b.angle + push);
+              return;
+            }
+          }
+        }
+      }
     }
 
     updateEffects(dt) {
