@@ -221,6 +221,7 @@
       this.selectedCrystalIndex = -1;
       this.draggingCrystal = false;
       this.unlockedGates = [false, false, false, false];
+      this.bridgeCount = 0;
       this.particles = [];
       this.rings = [];
       this.bridges = [];
@@ -546,6 +547,7 @@
       this.selectedCrystalIndex = -1;
       this.draggingCrystal = false;
       this.unlockedGates = [false, false, false, false];
+      this.bridgeCount = 0;
       this.particles = [];
       this.rings = [];
       this.shakeTime = 0;
@@ -880,7 +882,7 @@
             const objectivesMet =
               this.selectedLevel === 0
                 ? this.unlockedGates[0] && this.hits >= activeLevel.goalHits
-                : allGatesOpen && this.hits >= activeLevel.goalHits;
+                : allGatesOpen && this.bridgeCount >= 2 && this.hits >= activeLevel.goalHits;
             if (objectivesMet) {
               this.completeLevel();
               return;
@@ -935,6 +937,7 @@
               this.emitBurst(mx, my, '#5eead4', 24);
               this.emitBurst(mx, my, '#fef08a', 14);
               this.bridges.push({ life: 1.6, maxLife: 1.6, color: BANDS[a.bandIndex].color });
+              this.bridgeCount += 1;
               this.sound.playResonance(a.bandIndex, this.combo);
               this.unlockedGates[a.bandIndex] = true;
               this.unlockedGates[b.bandIndex] = true;
@@ -1794,22 +1797,27 @@
     }
 
     drawTutorialHint(ctx) {
-      if (this.state !== 'playing' || this.selectedLevel !== 0) return;
+      if (this.state !== 'playing') return;
 
-      const gateOpen = this.unlockedGates[0];
       let text = '';
-      if (this.hits === 0 && !gateOpen) {
-        if (this.selectedCrystalIndex < 0) {
-          text = 'Step 1: Select a jade block (Click or Tab)';
-        } else if (this.crystals.length >= 2) {
-          text = 'Drag or hold Q/E to move + and − blocks together • ←/→ aims beam • 1–4 matches band';
+      if (this.selectedLevel === 0) {
+        const gateOpen = this.unlockedGates[0];
+        if (this.hits === 0 && !gateOpen) {
+          if (this.selectedCrystalIndex < 0) {
+            text = 'Step 1: Select a jade block (Click or Tab)';
+          } else if (this.crystals.length >= 2) {
+            text = 'Drag or hold Q/E to move + and − blocks together • ←/→ aims beam • 1–4 matches band';
+          } else {
+            text = 'Align beam (←/→) and match band (1) to activate spectroscope & unlock gate';
+          }
+        } else if (gateOpen && this.hits < (LEVELS[0].goalHits || 6)) {
+          text = `Elemental Gate Open! Resonances: ${this.hits}/${LEVELS[0].goalHits} to unlock Level 2`;
         } else {
-          text = 'Align beam (←/→) and match band (1) to activate spectroscope & unlock gate';
+          return;
         }
-      } else if (gateOpen && this.hits < (LEVELS[0].goalHits || 6)) {
-        text = `Elemental Gate Open! Resonances: ${this.hits}/${LEVELS[0].goalHits} to unlock Level 2`;
       } else {
-        return;
+        const openCount = this.unlockedGates.filter(Boolean).length;
+        text = `Gates: ${openCount}/4 • Bridges: ${this.bridgeCount}/2 • Resonances: ${this.hits}/${LEVELS[1].goalHits}`;
       }
 
       ctx.save();
