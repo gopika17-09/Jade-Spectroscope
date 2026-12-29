@@ -864,6 +864,7 @@
       this.drawBambooGroves(ctx);
       this.drawLanterns(ctx);
       this.drawFireflies(ctx);
+      this.drawConnectedSpectroscopes(ctx);
 
       this.drawReticle(ctx);
       this.drawBeam(ctx);
@@ -1121,6 +1122,99 @@
         ctx.fill();
         ctx.restore();
       }
+    }
+
+    drawConnectedSpectroscopes(ctx) {
+      const n1x = this.cx - Math.min(this.ringRadius * 1.15, this.width * 0.28);
+      const n1y = this.cy - this.ringRadius * 0.62;
+      const n2x = this.cx + Math.min(this.ringRadius * 1.15, this.width * 0.28);
+      const n2y = n1y;
+
+      ctx.save();
+      ctx.lineCap = 'round';
+
+      // White light entering Node 1 from the left edge
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(0, n1y - 18);
+      ctx.lineTo(n1x, n1y);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(0, n1y - 18);
+      ctx.lineTo(n1x, n1y);
+      ctx.stroke();
+
+      // White light beam connecting Node 1 to Node 2
+      ctx.strokeStyle = 'rgba(220, 252, 244, 0.22)';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(n1x, n1y);
+      ctx.lineTo(n2x, n2y);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(n1x, n1y);
+      ctx.lineTo(n2x, n2y);
+      ctx.stroke();
+
+      // Colored spectral dispersion fanning out from Node 2
+      const angles = [-0.42, -0.15, 0.14, 0.42];
+      const fanLen = Math.min(this.width * 0.22, 160);
+      BANDS.forEach((band, idx) => {
+        const a = angles[idx];
+        const ex = n2x + Math.cos(a) * fanLen;
+        const ey = n2y + Math.sin(a) * fanLen;
+
+        ctx.strokeStyle = band.glow;
+        ctx.globalAlpha = 0.28;
+        ctx.lineWidth = 9;
+        ctx.beginPath();
+        ctx.moveTo(n2x, n2y);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+
+        ctx.strokeStyle = band.color;
+        ctx.globalAlpha = 0.88;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(n2x, n2y);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+      });
+
+      // Draw the two connected jade prism nodes
+      ctx.globalAlpha = 1;
+      for (const [nx, ny] of [[n1x, n1y], [n2x, n2y]]) {
+        ctx.save();
+        ctx.translate(nx, ny);
+        ctx.fillStyle = '#0c2920';
+        ctx.strokeStyle = '#5eead4';
+        ctx.lineWidth = 2;
+        ctx.shadowColor = '#5eead4';
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.moveTo(0, -14);
+        ctx.lineTo(13, 10);
+        ctx.lineTo(-13, 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(0, 1, 2.8, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.restore();
     }
 
     drawReticle(ctx) {
