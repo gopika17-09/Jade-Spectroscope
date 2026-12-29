@@ -219,6 +219,7 @@
 
       this.crystals = [];
       this.selectedCrystalIndex = -1;
+      this.draggingCrystal = false;
       this.unlockedGates = [false, false, false, false];
       this.particles = [];
       this.rings = [];
@@ -383,7 +384,18 @@
         const rect = this.canvas.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
-        this.targetAngle = Math.atan2(y - this.cy, x - this.cx);
+        const pointerAngle = Math.atan2(y - this.cy, x - this.cx);
+
+        if (this.draggingCrystal && this.selectedCrystalIndex >= 0 && this.crystals[this.selectedCrystalIndex]) {
+          this.crystals[this.selectedCrystalIndex].angle = normalizeAngle(pointerAngle);
+          this.targetAngle = pointerAngle;
+        } else {
+          this.targetAngle = pointerAngle;
+        }
+      });
+
+      this.canvas.addEventListener('pointerup', () => {
+        this.draggingCrystal = false;
       });
 
       this.canvas.addEventListener('pointerdown', (e) => {
@@ -407,9 +419,11 @@
 
         if (hitIdx !== -1) {
           this.selectedCrystalIndex = hitIdx;
+          this.draggingCrystal = true;
           this.targetAngle = this.crystals[hitIdx].angle;
           this.sound.playSwitch(this.crystals[hitIdx].bandIndex);
         } else {
+          this.draggingCrystal = false;
           this.targetAngle = Math.atan2(y - this.cy, x - this.cx);
         }
 
@@ -529,6 +543,7 @@
       this.spawnTimer = 0.5;
       this.crystals = [];
       this.selectedCrystalIndex = -1;
+      this.draggingCrystal = false;
       this.unlockedGates = [false, false, false, false];
       this.particles = [];
       this.rings = [];
@@ -672,10 +687,13 @@
       const maxLife = Math.max(3.8, level.lifeBase - speedScale * 2.2);
       const drift = (Math.random() < 0.5 ? -1 : 1) * (level.driftBase + speedScale * 0.16);
 
+      const polarity = this.crystals.length % 2 === 0 ? 1 : -1;
+
       this.crystals.push({
         angle,
         drift,
         bandIndex,
+        polarity,
         life: maxLife,
         maxLife,
         charge: 0,
@@ -744,6 +762,20 @@
       }
       if (this.keys.has('arrowright') || this.keys.has('d')) {
         this.targetAngle += turnSpeed * dt;
+      }
+
+      // Manual movement of the selected jade block (Q / E)
+      if (this.selectedCrystalIndex >= 0 && this.crystals[this.selectedCrystalIndex]) {
+        const sel = this.crystals[this.selectedCrystalIndex];
+        const moveSpeed = 2.6;
+        if (this.keys.has('q')) {
+          sel.angle = normalizeAngle(sel.angle - moveSpeed * dt);
+          this.targetAngle = sel.angle;
+        }
+        if (this.keys.has('e')) {
+          sel.angle = normalizeAngle(sel.angle + moveSpeed * dt);
+          this.targetAngle = sel.angle;
+        }
       }
 
       // Smooth prism rotation
@@ -1498,6 +1530,20 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(String(c.bandIndex + 1), 0, 1);
+
+        // Positive (+) / Negative (-) polarity badge
+        const isPos = c.polarity !== -1;
+        ctx.fillStyle = isPos ? '#fef08a' : '#fb7185';
+        ctx.strokeStyle = '#04110d';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(c.radius * 0.72, -c.radius * 0.72, 7.5, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#04110d';
+        ctx.font = '900 11px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText(isPos ? '+' : '−', c.radius * 0.72, -c.radius * 0.72 + 0.5);
 
         ctx.restore();
       }
