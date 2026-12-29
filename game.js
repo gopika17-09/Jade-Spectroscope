@@ -218,6 +218,7 @@
       this.keys = new Set();
 
       this.crystals = [];
+      this.selectedCrystalIndex = -1;
       this.particles = [];
       this.rings = [];
       this.fireflies = [];
@@ -390,7 +391,27 @@
         const rect = this.canvas.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
-        this.targetAngle = Math.atan2(y - this.cy, x - this.cx);
+
+        // Check if player clicked directly on a jade crystal block
+        let hitIdx = -1;
+        for (let i = 0; i < this.crystals.length; i++) {
+          const c = this.crystals[i];
+          const cx = this.cx + Math.cos(c.angle) * this.ringRadius;
+          const cy = this.cy + Math.sin(c.angle) * this.ringRadius;
+          if (Math.hypot(x - cx, y - cy) <= c.radius + 16) {
+            hitIdx = i;
+            break;
+          }
+        }
+
+        if (hitIdx !== -1) {
+          this.selectedCrystalIndex = hitIdx;
+          this.targetAngle = this.crystals[hitIdx].angle;
+          this.sound.playSwitch(this.crystals[hitIdx].bandIndex);
+        } else {
+          this.targetAngle = Math.atan2(y - this.cy, x - this.cx);
+        }
+
         if (e.button === 2) {
           this.cycleBand(1);
         }
@@ -433,6 +454,13 @@
         else if (key === '3') this.setBand(2);
         else if (key === '4') this.setBand(3);
         else if (key === ' ') this.cycleBand(1);
+        else if (key === 'tab' || key === 'arrowdown' || key === 's') {
+          e.preventDefault();
+          this.cycleSelectedCrystal(1);
+        } else if (key === 'arrowup' || key === 'w') {
+          e.preventDefault();
+          this.cycleSelectedCrystal(-1);
+        }
       });
 
       window.addEventListener('keyup', (e) => {
@@ -469,6 +497,21 @@
       this.setBand(next);
     }
 
+    cycleSelectedCrystal(step) {
+      if (this.crystals.length === 0) {
+        this.selectedCrystalIndex = -1;
+        return;
+      }
+      if (this.selectedCrystalIndex < 0 || this.selectedCrystalIndex >= this.crystals.length) {
+        this.selectedCrystalIndex = 0;
+      } else {
+        this.selectedCrystalIndex = (this.selectedCrystalIndex + step + this.crystals.length) % this.crystals.length;
+      }
+      const target = this.crystals[this.selectedCrystalIndex];
+      this.targetAngle = target.angle;
+      this.sound.playSwitch(target.bandIndex);
+    }
+
     syncBandButtons() {
       this.bandButtons.forEach((btn, idx) => {
         btn.classList.toggle('active', idx === this.activeBand);
@@ -484,6 +527,7 @@
       this.elapsed = 0;
       this.spawnTimer = 0.5;
       this.crystals = [];
+      this.selectedCrystalIndex = -1;
       this.particles = [];
       this.rings = [];
       this.shakeTime = 0;
@@ -1178,14 +1222,43 @@
     }
 
     drawCrystals(ctx) {
-      for (const c of this.crystals) {
+      for (let i = 0; i < this.crystals.length; i++) {
+        const c = this.crystals[i];
+        const isSelected = i === this.selectedCrystalIndex;
         const band = BANDS[c.bandIndex];
         const x = this.cx + Math.cos(c.angle) * this.ringRadius;
         const y = this.cy + Math.sin(c.angle) * this.ringRadius;
         const lifeRatio = clamp(c.life / c.maxLife, 0, 1);
 
+        // Dashed alignment guide line to the selected jade block
+        if (isSelected) {
+          ctx.save();
+          ctx.setLineDash([6, 6]);
+          ctx.strokeStyle = 'rgba(254, 240, 138, 0.45)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(this.cx, this.cy);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+          ctx.restore();
+        }
+
         ctx.save();
         ctx.translate(x, y);
+
+        // Pulsing selection reticle highlight
+        if (isSelected) {
+          const pulse = 1 + Math.sin(this.wavePhase * 2.2) * 0.08;
+          const sr = (c.radius + 17) * pulse;
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2.5;
+          ctx.shadowColor = '#fbbf24';
+          ctx.shadowBlur = 14;
+          ctx.beginPath();
+          ctx.arc(0, 0, sr, 0, TAU);
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+        }
 
         // Life arc
         ctx.strokeStyle = lifeRatio < 0.28 ? '#fb7185' : band.color;
