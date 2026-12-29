@@ -193,7 +193,10 @@
       this.finalBestEl = document.getElementById('finalBest');
       this.finalHitsEl = document.getElementById('finalHits');
       this.startBtn = document.getElementById('startBtn');
+      this.randomModeBtn = document.getElementById('randomModeBtn');
       this.replayLevelBtn = document.getElementById('replayLevelBtn');
+      this.randomMode = false;
+      this.movesLeft = 0;
       this.pauseBtn = document.getElementById('pauseBtn');
       this.muteBtn = document.getElementById('muteBtn');
       this.bandButtons = Array.from(document.querySelectorAll('.band-btn'));
@@ -372,6 +375,15 @@
       if (this.restartBtn) {
         this.restartBtn.addEventListener('click', () => {
           this.sound.unlock();
+          this.startGame();
+        });
+      }
+
+      if (this.randomModeBtn) {
+        this.randomModeBtn.addEventListener('click', () => {
+          this.sound.unlock();
+          this.randomMode = true;
+          this.movesLeft = 18;
           this.startGame();
         });
       }
@@ -708,6 +720,7 @@
       this.emitBurst(this.cx + 80, this.cy - 40, '#34d399', 20);
       this.sound.playResonance(0, 6);
 
+      const stars = this.lives >= 3 ? '★★★' : this.lives === 2 ? '★★☆' : '★☆☆';
       if (this.selectedLevel === 0) {
         this.level2Unlocked = true;
         safeWriteLevel2Unlocked();
@@ -718,7 +731,7 @@
         if (this.finalHitsEl) this.finalHitsEl.textContent = String(this.hits);
         this.setOverlay(
           true,
-          'Level 1 Complete!',
+          `Level 1 Complete! ${stars}`,
           'The Beginner Spectroscope awakened! Level 2 · Advanced Spectroscope is now unlocked.',
           '▶ Play Level 2',
           true
@@ -729,7 +742,7 @@
         if (this.finalHitsEl) this.finalHitsEl.textContent = String(this.hits);
         this.setOverlay(
           true,
-          'All Gates Unlocked!',
+          `All Gates Unlocked! ${stars}`,
           'You mastered the Advanced Spectroscope and opened every elemental gate.',
           'Play Again',
           true
@@ -815,7 +828,9 @@
       }
       if (this.objectivesEl) {
         const rem = Math.max(0, level.goalHits - this.hits);
-        this.objectivesEl.textContent = rem === 0 ? 'Done' : `${rem} left`;
+        this.objectivesEl.textContent = this.randomMode
+          ? `${this.movesLeft} moves`
+          : (rem === 0 ? 'Done' : `${rem} left`);
       }
       if (this.dangerEl) {
         if (this.counterweights.length === 0) {
