@@ -88,6 +88,8 @@
     constructor() {
       this.ctx = null;
       this.muted = false;
+      this.musicTimer = null;
+      this.noteStep = 0;
     }
 
     unlock() {
@@ -101,14 +103,37 @@
         if (this.ctx.state === 'suspended') {
           this.ctx.resume().catch(() => {});
         }
+        this.startMusic();
       } catch {
         this.ctx = null;
       }
     }
 
+    startMusic() {
+      if (this.musicTimer || this.muted || !this.ctx) return;
+      // Gentle ancient Chinese pentatonic scale (C, D, E, G, A)
+      const melody = [261.63, 293.66, 329.63, 392.0, 440.0, 392.0, 329.63, 293.66];
+      this.musicTimer = window.setInterval(() => {
+        if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+        const freq = melody[this.noteStep % melody.length];
+        this.noteStep += 1;
+        this.playTone(freq, 0.9, 'sine', 0.022);
+      }, 950);
+    }
+
     toggleMute() {
       this.muted = !this.muted;
+      if (this.muted && this.musicTimer) {
+        window.clearInterval(this.musicTimer);
+        this.musicTimer = null;
+      } else if (!this.muted) {
+        this.unlock();
+      }
       return this.muted;
+    }
+
+    playClick() {
+      this.playTone(620, 0.055, 'triangle', 0.045);
     }
 
     playTone(freq, duration = 0.14, type = 'sine', volume = 0.08) {
@@ -300,6 +325,14 @@
 
     bindEvents() {
       window.addEventListener('resize', () => this.resize());
+
+      // Play a crisp click sound on any UI button
+      document.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          this.sound.unlock();
+          this.sound.playClick();
+        });
+      });
 
       if (this.startBtn) {
         this.startBtn.addEventListener('click', () => {
