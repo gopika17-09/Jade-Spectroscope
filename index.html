@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jadespectroscope</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="hud" aria-label="Game status">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1>Jadespectroscope</h1>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-label">Score</span>
+          <span id="scoreVal" class="stat-value">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Best</span>
+          <span id="bestVal" class="stat-value">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Combo</span>
+          <span id="comboVal" class="stat-value">×1</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Lenses</span>
+          <span id="livesVal" class="stat-value lives" aria-label="Remaining lenses">◆◆◆</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="muteBtn" class="icon-btn" type="button" title="Toggle Sound (M)" aria-label="Toggle sound">🔊</button>
+        <button id="pauseBtn" class="icon-btn" type="button" title="Pause (P)" aria-label="Pause game">⏸</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas id="gameCanvas" aria-label="Jadespectroscope game canvas"></canvas>
+
+      <div id="overlay" class="overlay visible" role="dialog" aria-modal="true">
+        <div class="panel">
+          <p class="eyebrow">Optical Resonance Arcade</p>
+          <h2 id="overlayTitle">Jadespectroscope</h2>
+          <p id="overlayDesc" class="desc">
+            Aim the prism beam at orbiting jade crystals and tune your filter band to match their wavelength.
+          </p>
+          <div id="finalStats" class="final-stats hidden">
+            <div><span>Score</span><strong id="finalScore">0</strong></div>
+            <div><span>Best</span><strong id="finalBest">0</strong></div>
+            <div><span>Resonances</span><strong id="finalHits">0</strong></div>
+          </div>
+          <div class="controls-hint">
+            <span><kbd>Mouse</kbd> / <kbd>←</kbd><kbd>→</kbd> Aim</span>
+            <span><kbd>1</kbd>–<kbd>4</kbd> or <kbd>Space</kbd> Filter</span>
+            <span><kbd>P</kbd> Pause</span>
+          </div>
+          <button id="startBtn" class="primary-btn" type="button">Calibrate &amp; Play</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="spectrum-bar" aria-label="Wavelength filters">
+      <button class="band-btn active" data-band="0" type="button">
+        <span class="swatch"></span>
+        <span class="band-name">Celadon</span>
+        <span class="band-nm">505 nm</span>
+      </button>
+      <button class="band-btn" data-band="1" type="button">
+        <span class="swatch"></span>
+        <span class="band-name">Emerald</span>
+        <span class="band-nm">545 nm</span>
+      </button>
+      <button class="band-btn" data-band="2" type="button">
+        <span class="swatch"></span>
+        <span class="band-name">Amber</span>
+        <span class="band-nm">590 nm</span>
+      </button>
+      <button class="band-btn" data-band="3" type="button">
+        <span class="swatch"></span>
+        <span class="band-name">Cobalt</span>
+        <span class="band-nm">465 nm</span>
+      </button>
+    </footer>
+  </div>
+
+  <script src="game.js" defer></script>
+</body>
+</html>
