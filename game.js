@@ -223,6 +223,7 @@
       this.unlockedGates = [false, false, false, false];
       this.particles = [];
       this.rings = [];
+      this.bridges = [];
       this.fireflies = [];
       this.bambooStalks = [];
       this.lanterns = [];
@@ -872,6 +873,7 @@
               // Correct opposite-polarity match!
               this.emitBurst(mx, my, '#5eead4', 24);
               this.emitBurst(mx, my, '#fef08a', 14);
+              this.bridges.push({ life: 1.6, maxLife: 1.6, color: BANDS[a.bandIndex].color });
               this.sound.playResonance(a.bandIndex, this.combo);
               this.unlockedGates[a.bandIndex] = true;
               this.unlockedGates[b.bandIndex] = true;
@@ -927,6 +929,11 @@
         const progress = 1 - r.life / r.maxLife;
         r.r = 12 + (r.maxR - 12) * progress;
         if (r.life <= 0) this.rings.splice(i, 1);
+      }
+
+      for (let i = this.bridges.length - 1; i >= 0; i--) {
+        this.bridges[i].life -= dt;
+        if (this.bridges[i].life <= 0) this.bridges.splice(i, 1);
       }
 
       for (const f of this.fireflies) {
@@ -1331,6 +1338,45 @@
       ctx.moveTo(n1x, n1y);
       ctx.lineTo(n2x, n2y);
       ctx.stroke();
+
+      // Animated glowing bridges triggered by opposite-polarity matches
+      for (const b of this.bridges) {
+        const alpha = clamp(b.life / b.maxLife, 0, 1);
+        const span = n2x - n1x;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.shadowColor = b.color;
+        ctx.shadowBlur = 22;
+
+        // Rippling energy arc
+        const grad = ctx.createLinearGradient(n1x, n1y, n2x, n2y);
+        grad.addColorStop(0, '#5eead4');
+        grad.addColorStop(0.5, '#fef08a');
+        grad.addColorStop(1, b.color);
+
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        for (let s = 0; s <= 24; s++) {
+          const t = s / 24;
+          const x = n1x + span * t;
+          const waveY = Math.sin(t * Math.PI * 3 + this.wavePhase * 4) * 12 * Math.sin(t * Math.PI);
+          if (s === 0) ctx.moveTo(x, n1y + waveY);
+          else ctx.lineTo(x, n1y + waveY);
+        }
+        ctx.stroke();
+
+        // Travelling golden energy orb along the bridge
+        const orbT = (1 - alpha);
+        const ox = n1x + span * orbT;
+        const oy = n1y + Math.sin(orbT * Math.PI * 3 + this.wavePhase * 4) * 12 * Math.sin(orbT * Math.PI);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(ox, oy, 4.5, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
 
       // Animated 6-color spectral dispersion (red, orange, yellow, green, blue, violet)
       const spectrum = [
