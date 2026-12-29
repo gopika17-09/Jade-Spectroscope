@@ -41,23 +41,68 @@
       <canvas id="gameCanvas" aria-label="Jadespectroscope game canvas"></canvas>
 
       <div id="overlay" class="overlay visible" role="dialog" aria-modal="true">
-        <div class="panel">
-          <p class="eyebrow">Optical Resonance Arcade</p>
-          <h2 id="overlayTitle">Jadespectroscope</h2>
-          <p id="overlayDesc" class="desc">
-            Aim the prism beam at orbiting jade crystals and tune your filter band to match their wavelength.
-          </p>
-          <div id="finalStats" class="final-stats hidden">
-            <div><span>Score</span><strong id="finalScore">0</strong></div>
-            <div><span>Best</span><strong id="finalBest">0</strong></div>
-            <div><span>Resonances</span><strong id="finalHits">0</strong></div>
+        <div class="panel menu-panel">
+          <div id="menuView" class="menu-view">
+            <p class="eyebrow">Imperial Optical Arcade</p>
+            <h2 id="overlayTitle" class="menu-title">Jadespectroscope</h2>
+            <p id="overlayDesc" class="desc">
+              Align the jade prism beam across the imperial terrace garden and match each crystal's wavelength.
+            </p>
+
+            <div id="finalStats" class="final-stats hidden">
+              <div><span>Score</span><strong id="finalScore">0</strong></div>
+              <div><span>Best</span><strong id="finalBest">0</strong></div>
+              <div><span>Resonances</span><strong id="finalHits">0</strong></div>
+            </div>
+
+            <div class="menu-buttons">
+              <button id="startBtn" class="primary-btn menu-btn" type="button">▶ Play</button>
+              <button id="levelsBtn" class="secondary-btn menu-btn" type="button">◈ Level Selection</button>
+              <button id="instructionsBtn" class="secondary-btn menu-btn" type="button">? Instructions</button>
+              <button id="menuSoundBtn" class="secondary-btn menu-btn" type="button">🔊 Sound: On</button>
+              <button id="exitBtn" class="danger-btn menu-btn" type="button">✕ Exit</button>
+            </div>
+            <p id="selectedLevelLabel" class="level-badge">Level 1 · Courtyard Dawn</p>
           </div>
-          <div class="controls-hint">
-            <span><kbd>Mouse</kbd> / <kbd>←</kbd><kbd>→</kbd> Aim</span>
-            <span><kbd>1</kbd>–<kbd>4</kbd> or <kbd>Space</kbd> Filter</span>
-            <span><kbd>P</kbd> Pause</span>
+
+          <div id="levelsView" class="sub-view hidden">
+            <p class="eyebrow">Choose Terrace</p>
+            <h3>Level Selection</h3>
+            <div class="level-grid">
+              <button class="level-card active" data-level="0" type="button">
+                <strong>I · Courtyard Dawn</strong>
+                <span>Relaxed orbit · Gentle cadence</span>
+              </button>
+              <button class="level-card" data-level="1" type="button">
+                <strong>II · Jade Terrace</strong>
+                <span>Balanced drift · Higher combos</span>
+              </button>
+              <button class="level-card" data-level="2" type="button">
+                <strong>III · Imperial Midnight</strong>
+                <span>Swift crystals · Master optics</span>
+              </button>
+            </div>
+            <button id="levelsBackBtn" class="secondary-btn back-btn" type="button">← Back to Menu</button>
           </div>
-          <button id="startBtn" class="primary-btn" type="button">Calibrate &amp; Play</button>
+
+          <div id="instructionsView" class="sub-view hidden">
+            <p class="eyebrow">Field Guide</p>
+            <h3>Instructions</h3>
+            <ul class="instruction-list">
+              <li><strong>Aim the Beam:</strong> Move your mouse/pointer or use <kbd>←</kbd>/<kbd>→</kbd> (<kbd>A</kbd>/<kbd>D</kbd>).</li>
+              <li><strong>Switch Wavelength:</strong> Press <kbd>1</kbd>–<kbd>4</kbd>, <kbd>Space</kbd>, scroll wheel, or click the filter bar below.</li>
+              <li><strong>Resonate Crystals:</strong> Hold the matching beam on a crystal until its charge ring completes.</li>
+              <li><strong>Protect Your Lenses:</strong> Letting a crystal expire costs 1 lens (3 total). Press <kbd>P</kbd> to pause.</li>
+            </ul>
+            <button id="instructionsBackBtn" class="secondary-btn back-btn" type="button">← Back to Menu</button>
+          </div>
+
+          <div id="exitView" class="sub-view hidden">
+            <p class="eyebrow">Session Closed</p>
+            <h3>Farewell from the Terrace</h3>
+            <p class="desc">Thank you for playing Jadespectroscope. You may close this tab or return to the menu.</p>
+            <button id="returnMenuBtn" class="primary-btn" type="button">Return to Menu</button>
+          </div>
         </div>
       </div>
     </main>

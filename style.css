@@ -284,6 +284,162 @@ kbd {
   transform: translateY(1px);
 }
 
+/* Animated Professional Main Menu */
+.menu-panel {
+  max-width: 460px;
+  animation: panelFloatIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  border-color: rgba(94, 234, 212, 0.38);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.58), 0 0 40px rgba(52, 211, 153, 0.12);
+}
+
+@keyframes panelFloatIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.menu-title {
+  background: linear-gradient(90deg, #e6f7f1, #5eead4, #fbbf24, #e6f7f1);
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: titleShimmer 7s ease-in-out infinite;
+}
+
+@keyframes titleShimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.menu-view.hidden,
+.sub-view.hidden {
+  display: none;
+}
+
+.sub-view h3 {
+  font-size: 1.4rem;
+  margin-bottom: 14px;
+  letter-spacing: 0.04em;
+}
+
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 4px 0 12px;
+}
+
+.menu-btn {
+  width: 100%;
+  padding: 11px 18px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.secondary-btn {
+  color: var(--text);
+  background: rgba(14, 34, 28, 0.85);
+  border: 1px solid rgba(110, 231, 183, 0.28);
+}
+
+.secondary-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--celadon);
+  background: rgba(24, 56, 46, 0.92);
+  box-shadow: 0 6px 18px rgba(94, 234, 212, 0.14);
+}
+
+.danger-btn {
+  color: #fecdd3;
+  background: rgba(76, 17, 30, 0.48);
+  border: 1px solid rgba(251, 113, 133, 0.35);
+}
+
+.danger-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--danger);
+  background: rgba(136, 19, 55, 0.52);
+}
+
+.level-badge {
+  font-size: 0.78rem;
+  color: var(--celadon);
+  letter-spacing: 0.06em;
+  opacity: 0.9;
+}
+
+.level-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 16px;
+}
+
+.level-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(7, 17, 14, 0.72);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, transform 0.12s ease, background 0.15s ease;
+}
+
+.level-card span {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.level-card:hover {
+  border-color: var(--accent);
+  transform: translateX(3px);
+}
+
+.level-card.active {
+  border-color: var(--celadon);
+  background: rgba(22, 54, 44, 0.85);
+  box-shadow: 0 0 18px rgba(94, 234, 212, 0.18);
+}
+
+.instruction-list {
+  list-style: none;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.instruction-list strong {
+  color: var(--text);
+}
+
+.back-btn {
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .spectrum-bar {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

@@ -8,6 +8,12 @@
     { name: 'Cobalt', nm: 465, color: '#60a5fa', glow: 'rgba(96, 165, 250, 0.55)', freq: 783.99 },
   ];
 
+  const LEVELS = [
+    { name: 'Level 1 · Courtyard Dawn', lifeBase: 8.8, spawnBase: 2.8, driftBase: 0.07, scoreMult: 1 },
+    { name: 'Level 2 · Jade Terrace', lifeBase: 7.4, spawnBase: 2.3, driftBase: 0.14, scoreMult: 1.25 },
+    { name: 'Level 3 · Imperial Midnight', lifeBase: 5.8, spawnBase: 1.85, driftBase: 0.24, scoreMult: 1.5 },
+  ];
+
   const STORAGE_KEY = 'jadespectroscope_best_v1';
   const MAX_LIVES = 3;
   const TAU = Math.PI * 2;
@@ -129,6 +135,21 @@
       this.muteBtn = document.getElementById('muteBtn');
       this.bandButtons = Array.from(document.querySelectorAll('.band-btn'));
 
+      this.menuView = document.getElementById('menuView');
+      this.levelsView = document.getElementById('levelsView');
+      this.instructionsView = document.getElementById('instructionsView');
+      this.exitView = document.getElementById('exitView');
+      this.levelsBtn = document.getElementById('levelsBtn');
+      this.instructionsBtn = document.getElementById('instructionsBtn');
+      this.menuSoundBtn = document.getElementById('menuSoundBtn');
+      this.exitBtn = document.getElementById('exitBtn');
+      this.levelsBackBtn = document.getElementById('levelsBackBtn');
+      this.instructionsBackBtn = document.getElementById('instructionsBackBtn');
+      this.returnMenuBtn = document.getElementById('returnMenuBtn');
+      this.selectedLevelLabel = document.getElementById('selectedLevelLabel');
+      this.levelCards = Array.from(document.querySelectorAll('.level-card'));
+      this.selectedLevel = 0;
+
       if (!this.canvas || !this.ctx) {
         return;
       }
@@ -222,11 +243,49 @@
       }
 
       if (this.muteBtn) {
-        this.muteBtn.addEventListener('click', () => {
-          const muted = this.sound.toggleMute();
-          this.muteBtn.textContent = muted ? '🔇' : '🔊';
-        });
+        this.muteBtn.addEventListener('click', () => this.toggleSound());
       }
+
+      if (this.menuSoundBtn) {
+        this.menuSoundBtn.addEventListener('click', () => this.toggleSound());
+      }
+
+      if (this.levelsBtn) {
+        this.levelsBtn.addEventListener('click', () => this.showSubView('levels'));
+      }
+
+      if (this.instructionsBtn) {
+        this.instructionsBtn.addEventListener('click', () => this.showSubView('instructions'));
+      }
+
+      if (this.exitBtn) {
+        this.exitBtn.addEventListener('click', () => this.showSubView('exit'));
+      }
+
+      if (this.levelsBackBtn) {
+        this.levelsBackBtn.addEventListener('click', () => this.showSubView('menu'));
+      }
+
+      if (this.instructionsBackBtn) {
+        this.instructionsBackBtn.addEventListener('click', () => this.showSubView('menu'));
+      }
+
+      if (this.returnMenuBtn) {
+        this.returnMenuBtn.addEventListener('click', () => this.showSubView('menu'));
+      }
+
+      this.levelCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const idx = Number.parseInt(card.dataset.level || '0', 10);
+          if (Number.isInteger(idx) && idx >= 0 && idx < LEVELS.length) {
+            this.selectedLevel = idx;
+            this.levelCards.forEach((c, i) => c.classList.toggle('active', i === idx));
+            if (this.selectedLevelLabel) {
+              this.selectedLevelLabel.textContent = LEVELS[idx].name;
+            }
+          }
+        });
+      });
 
       this.bandButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -388,9 +447,23 @@
       );
     }
 
+    toggleSound() {
+      const muted = this.sound.toggleMute();
+      if (this.muteBtn) this.muteBtn.textContent = muted ? '🔇' : '🔊';
+      if (this.menuSoundBtn) this.menuSoundBtn.textContent = muted ? '🔇 Sound: Off' : '🔊 Sound: On';
+    }
+
+    showSubView(view) {
+      if (this.menuView) this.menuView.classList.toggle('hidden', view !== 'menu');
+      if (this.levelsView) this.levelsView.classList.toggle('hidden', view !== 'levels');
+      if (this.instructionsView) this.instructionsView.classList.toggle('hidden', view !== 'instructions');
+      if (this.exitView) this.exitView.classList.toggle('hidden', view !== 'exit');
+    }
+
     setOverlay(visible, title, desc, btnLabel, showStats = false) {
       if (!this.overlayEl) return;
       this.overlayEl.classList.toggle('visible', visible);
+      if (visible) this.showSubView('menu');
       if (title && this.overlayTitleEl) this.overlayTitleEl.textContent = title;
       if (desc && this.overlayDescEl) this.overlayDescEl.textContent = desc;
       if (btnLabel && this.startBtn) this.startBtn.textContent = btnLabel;
