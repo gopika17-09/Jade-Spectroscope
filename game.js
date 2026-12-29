@@ -599,6 +599,14 @@
 
     completeLevel() {
       this.state = 'gameover';
+
+      // Victory animation: glowing bridge surge + multi-burst jade/gold celebration
+      this.bridges.push({ life: 2.2, maxLife: 2.2, color: '#fef08a' });
+      this.emitBurst(this.cx, this.cy, '#5eead4', 28);
+      this.emitBurst(this.cx - 80, this.cy - 40, '#fef08a', 20);
+      this.emitBurst(this.cx + 80, this.cy - 40, '#34d399', 20);
+      this.sound.playResonance(0, 6);
+
       if (this.selectedLevel === 0) {
         this.level2Unlocked = true;
         safeWriteLevel2Unlocked();
@@ -848,7 +856,9 @@
             this.updateHUD();
             this.crystals.splice(i, 1);
 
-            if (this.hits >= activeLevel.goalHits) {
+            const allLevel1Objectives =
+              this.selectedLevel !== 0 || (this.unlockedGates[0] && this.hits >= activeLevel.goalHits);
+            if (this.hits >= activeLevel.goalHits && allLevel1Objectives) {
               this.completeLevel();
               return;
             }
